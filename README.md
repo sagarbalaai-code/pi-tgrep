@@ -1,10 +1,10 @@
 # tgrep Extension
 
-Fast trigram-indexed grep for large codebases - up to **65x faster** than ripgrep on large repos.
+Fast trigram-indexed grep extension for the [pi coding agent](https://github.com/mariozechner/pi-coding-agent) — up to **65x faster** than ripgrep on large codebases.
 
 ## Features
 
-### Tools (callable by LLM)
+### Tools (LLM-callable)
 
 | Tool | Description |
 |------|-------------|
@@ -24,9 +24,14 @@ Fast trigram-indexed grep for large codebases - up to **65x faster** than ripgre
 | `/tgrep-status` | Show server status |
 | `/tgrep-count` | Count text files |
 
+## Requirements
+
+- [pi coding agent](https://github.com/mariozechner/pi-coding-agent)
+- [Microsoft tgrep](https://github.com/microsoft/tgrep) installed locally
+
 ## Installation
 
-First, install tgrep from Microsoft:
+### 1. Install tgrep CLI
 
 ```bash
 # From source
@@ -34,48 +39,69 @@ git clone https://github.com/microsoft/tgrep
 cd tgrep
 cargo install --path tgrep-cli
 
-# Or use the install scripts
+# Or use install scripts
 ./scripts/install.sh   # Linux/macOS
 ./scripts/install.ps1  # Windows
 ```
 
-## Usage
+### 2. Install this extension
 
-### Quick Start
+#### Option A: Project-specific (recommended)
 
 ```bash
-# 1. Index your codebase (do once)
+# Copy extension to your project's .pi/extensions/
+mkdir -p your-project/.pi/extensions/
+cp -r pi-tgrep/ your-project/.pi/extensions/
+```
+
+#### Option B: Global installation
+
+```bash
+# Copy to pi agent's global extensions directory
+cp -r pi-tgrep/ ~/.pi/agent/extensions/
+```
+
+#### Option C: Use pi packages (if supported)
+
+```bash
+pi pkg install pi-tgrep
+```
+
+## Usage
+
+### Example Tool Calls (for pi agent)
+
+```
+# Build the index first
+Tool: tgrep_index
+Path: .
+
+# Search with context
+Tool: tgrep_search
+Pattern: TODO|FIXME
+Path: src/
+Context: 3
+
+# Search specific file type
+Tool: tgrep_search
+Pattern: function|class
+File_type: rust
+Files_only: true
+```
+
+### CLI Reference
+
+```bash
+# Index your codebase (do once)
 tgrep index .
 
-# 2. Start server (optional, for persistent fast searches)
+# Start server (optional, for persistent fast searches)
 tgrep serve .
 
-# 3. Search - instant results!
+# Search!
 tgrep "TODO|FIXME" .
 tgrep "function" . -t rust
 tgrep "error" . -i -C 3
-```
-
-### Example Searches
-
-```bash
-# Basic search
-tgrep "fn main" .
-
-# Case-insensitive
-tgrep "error" . -i
-
-# Multiple patterns (OR)
-tgrep -e "TODO" -e "FIXME" .
-
-# File type filter
-tgrep "class" . -t rust
-
-# With context
-tgrep "validate" . -C 3
-
-# Glob filter
-tgrep "TODO" . -g "*.ts"
 ```
 
 ## Performance
@@ -90,7 +116,8 @@ tgrep pre-builds a trigram index so searches only touch files that could match:
 
 ## Auto-Discovery
 
-Place this extension in your project:
+When pi starts, it automatically discovers extensions in:
+
 ```
 your-project/
 ├── .pi/extensions/tgrep/
@@ -99,6 +126,7 @@ your-project/
 ```
 
 Or globally:
+
 ```
 ~/.pi/agent/extensions/tgrep/
 ```
@@ -109,3 +137,7 @@ Or globally:
 - The server watches for file changes and keeps the index updated
 - You can search immediately even while the index is being built
 - Output is truncated to 2000 lines / 50KB to save tokens
+
+## License
+
+MIT
