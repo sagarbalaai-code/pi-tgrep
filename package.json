@@ -1,0 +1,10 @@
+{
+	"name": "pi-tgrep",
+	"version": "1.0.0",
+	"description": "Fast trigram-indexed grep extension for pi coding agent",
+	"main": "index.ts",
+	"keywords": ["pi", "tgrep", "grep", "search", "coding-agent"],
+	"pi": {
+		"extensions": ["./index.ts"]
+	}
+}
